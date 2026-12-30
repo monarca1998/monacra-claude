@@ -44,3 +44,4 @@ jobs:
           path: monarca-mobile-app/www
       - id: deployment
         uses: actions/deploy-pages@v4
+# Pages source: GitHub Actions (enabled 2026-12-30).
