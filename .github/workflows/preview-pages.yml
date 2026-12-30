@@ -47,7 +47,7 @@ jobs:
         run: |
           set -euo pipefail
           # Relative asset paths so the app works under /monacra-claude/app/.
-          node -e "const f='src/manifest.json';const fs=require('fs');let s=fs.readFileSync(f,'utf8');s=s.replace('\"router\"','\"publicPath\" : \"./\",\n        \"router\"');s=s.replace('\"title\" : \"Monarca\"','\"title\" : \"[PREVIEW] Monarca\"');fs.writeFileSync(f,s)"
+          node -e "const f='src/manifest.json';const fs=require('fs');let s=fs.readFileSync(f,'utf8');s=s.replace('\"mode\" : \"hash\"','\"mode\" : \"hash\", \"base\" : \"/monacra-claude/app/\"');s=s.replace('\"title\" : \"Monarca\"','\"title\" : \"[PREVIEW] Monarca\"');fs.writeFileSync(f,s)"
           npm ci
           npm run build:h5
           mkdir -p ../monarca-mobile-app/www/app
