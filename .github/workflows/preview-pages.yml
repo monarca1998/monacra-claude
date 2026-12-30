@@ -7,7 +7,7 @@ name: Website preview (GitHub Pages)
 on:
   push:
     branches: [main]
-    paths: ['monarca-mobile-app/www/**', '.github/workflows/preview-pages.yml']
+    paths: ['monarca-mobile-app/www/**', 'monarca-uniapp/**', '.github/workflows/preview-pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -27,17 +27,31 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Read the website files only
+      - name: Read the website and app files
         shell: bash
         run: |
           set -euo pipefail
           git init --quiet
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
           git fetch --no-recurse-submodules --no-tags --depth=1 --filter=blob:none origin "$GITHUB_SHA"
-          git checkout --no-recurse-submodules FETCH_HEAD -- monarca-mobile-app/www
+          git checkout --no-recurse-submodules FETCH_HEAD -- monarca-mobile-app/www monarca-uniapp
           # Mark the preview so nobody mistakes it for the live shop.
           sed -i 's#<title>#<title>[PREVIEW] #' monarca-mobile-app/www/index.html
           touch monarca-mobile-app/www/.nojekyll
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build the app (uni-app H5) into /app/
+        shell: bash
+        working-directory: monarca-uniapp
+        run: |
+          set -euo pipefail
+          # Relative asset paths so the app works under /monacra-claude/app/.
+          node -e "const f='src/manifest.json';const fs=require('fs');let s=fs.readFileSync(f,'utf8');s=s.replace('\"router\"','\"publicPath\" : \"./\",\n        \"router\"');s=s.replace('\"title\" : \"Monarca\"','\"title\" : \"[PREVIEW] Monarca\"');fs.writeFileSync(f,s)"
+          npm ci
+          npm run build:h5
+          mkdir -p ../monarca-mobile-app/www/app
+          cp -r dist/build/h5/. ../monarca-mobile-app/www/app/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
